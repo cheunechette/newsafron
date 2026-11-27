@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saffron &amp; Scale — Culinary Ratio &amp; Batch Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            parchment: '#FAF6F0',
+            linen: '#F2EBE1',
+            espresso: '#231914',
+            cocoa: '#5A4A42',
+            saffron: '#C85A17',
+            saffronDark: '#A3440C',
+            sage: '#3E6B48',
+            clay: '#E2D6C5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #231914;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EBE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBBBA6;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-saffron selection:text-white">
+
+  <!-- Top Editorial Header -->
+  <header class="border-b border-clay bg-parchment/95 sticky top-0 z-30 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-saffron text-white flex items-center justify-center font-serif font-bold text-xl shadow-sm">
+          S
+        </div>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight leading-none text-espresso">
+            Saffron &amp; Scale
+          </h1>
+          <p class="text-[11px] uppercase tracking-widest text-cocoa mt-0.5">
+            Culinary Ratio &amp; Batch Studio
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-open-converter" type="button"
+          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-clay bg-linen hover:bg-clay/50 text-espresso transition flex items-center gap-1.5">
+          <span>⚖️</span>
+          <span class="hidden sm:inline">Density Converter</span>
+          <span class="sm:hidden">Convert</span>
+        </button>
+        <button id="btn-new-recipe" type="button"
+          class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-saffron hover:bg-saffronDark text-white transition shadow-sm flex items-center gap-1.5">
+          <span>+</span>
+          <span>New Recipe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Sidebar: Recipe Library & Timers -->
+    <aside class="lg:col-span-4 flex flex-col gap-5">
+      <!-- Search & Tag Filters -->
+      <section class="bg-linen/70 border border-clay rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif font-semibold text-base text-espresso">Recipe Index</h2>
+          <span id="recipe-count" class="text-xs font-mono text-cocoa">0 recipes</span>
+        </div>
+
+        <label for="search-input" class="sr-only">Search recipes</label>
+        <input id="search-input" type="search" placeholder="Search title or ingredient..."
+          class="w-full px-3 py-2 text-sm bg-parchment border border-clay rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron/40 focus:border-saffron mb-3" />
+
+        <div id="tag-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="recipe-list" class="mt-4 space-y-2 max-h-[360px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-clay flex items-center justify-between text-xs text-cocoa">
+          <button id="btn-export-json" type="button" class="hover:text-saffron underline underline-offset-2">
+            Export JSON
+          </button>
+          <label class="hover:text-saffron underline underline-offset-2 cursor-pointer">
+            Import JSON
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-reset-defaults" type="button" class="hover:text-saffron underline underline-offset-2">
+            Reset Defaults
+          </button>
+        </div>
+      </section>
+
+      <!-- Multi-Timer Dock -->
+      <section class="bg-linen/70 border border-clay rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif font-semibold text-base text-espresso">Kitchen Timers</h2>
+          <span class="text-xs text-cocoa">Web Audio Chime</span>
+        </div>
+
+        <form id="timer-form" class="flex gap-2 mb-3">
+          <input id="timer-label" type="text" placeholder="e.g. Autolyse" maxlength="24"
+            class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-parchment border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          <input id="timer-mins" type="number" min="1" max="480" value="15" aria-label="Minutes"
+            class="w-16 px-2 py-1.5 text-xs font-mono bg-parchment border border-clay rounded-lg text-center focus:outline-none focus:border-saffron" />
+          <button type="submit"
+            class="px-3 py-1.5 text-xs font-medium bg-espresso text-parchment rounded-lg hover:bg-cocoa transition">
+            Add
+          </button>
+        </form>
+
+        <div id="timer-list" class="space-y-2">
+          <!-- Active timers rendered here -->
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Panel: Active Recipe Studio -->
+    <section id="recipe-workspace" class="lg:col-span-8 flex flex-col gap-5">
+      <!-- Populated dynamically -->
+    </section>
+  </main>
+
+  <!-- Density & Unit Converter Modal -->
+  <div id="converter-modal" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="converter-title">
+    <div class="bg-parchment border border-clay rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-clay">
+        <h3 id="converter-title" class="font-serif text-lg font-bold text-espresso">Ingredient Density Converter</h3>
+        <button id="btn-close-converter" type="button" class="text-cocoa hover:text-espresso text-xl leading-none" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label for="conv-ingredient" class="block text-xs font-medium uppercase tracking-wider text-cocoa mb-1">Ingredient Specific Gravity</label>
+          <select id="conv-ingredient" class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="conv-amount" class="block text-xs font-medium uppercase tracking-wider text-cocoa mb-1">Amount</label>
+            <input id="conv-amount" type="number" step="any" min="0" value="1"
+              class="w-full px-3 py-2 text-sm font-mono bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          </div>
+          <div>
+            <label for="conv-unit" class="block text-xs font-medium uppercase tracking-wider text-cocoa mb-1">From Unit</label>
+            <select id="conv-unit" class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron">
+              <option value="cup">US Cup (240 ml)</option>
+              <option value="tbsp">Tablespoon (15 ml)</option>
+              <option value="tsp">Teaspoon (5 ml)</option>
+              <option value="ml">Milliliters (ml)</option>
+              <option value="g">Grams (g)</option>
+              <option value="oz">Ounces (oz)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="conv-results" class="bg-linen border border-clay rounded-xl p-4 grid grid-cols-3 gap-2 text-center">
+          <!-- Conversion outputs -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Recipe Modal -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="bg-parchment border border-clay rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-clay">
+        <h3 id="editor-title" class="font-serif text-lg font-bold text-espresso">Create Recipe</h3>
+        <button id="btn-close-editor" type="button" class="text-cocoa hover:text-espresso text-xl leading-none" aria-label="Close editor">&times;</button>
+      </div>
+
+      <form id="editor-form" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="edit-title" class="block text-xs font-medium text-cocoa mb-1">Recipe Title *</label>
+            <input id="edit-title" type="text" required maxlength="80" placeholder="e.g. Cardamom Brioche Knots"
+              class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          </div>
+          <div>
+            <label for="edit-category" class="block text-xs font-medium text-cocoa mb-1">Category</label>
+            <select id="edit-category" class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron">
+              <option value="Baking">Baking</option>
+              <option value="Pastry">Pastry</option>
+              <option value="Savory">Savory</option>
+              <option value="Beverage">Beverage</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="edit-servings" class="block text-xs font-medium text-cocoa mb-1">Base Yield / Servings *</label>
+            <input id="edit-servings" type="number" min="1" max="500" value="4" required
+              class="w-full px-3 py-2 text-sm font-mono bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          </div>
+          <div>
+            <label for="edit-yield-unit" class="block text-xs font-medium text-cocoa mb-1">Yield Label</label>
+            <input id="edit-yield-unit" type="text" value="servings" maxlength="24"
+              class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label for="edit-prep-time" class="block text-xs font-medium text-cocoa mb-1">Prep / Bake Time</label>
+            <input id="edit-prep-time" type="text" value="45 mins" maxlength="30"
+              class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-notes" class="block text-xs font-medium text-cocoa mb-1">Headnote / Baker's Tip</label>
+          <input id="edit-notes" type="text" maxlength="180" placeholder="Short description or temperature tip..."
+            class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-cocoa">Ingredients (Role tags enable Baker's %)</span>
+            <button id="btn-add-ing-row" type="button" class="text-xs font-medium text-saffron hover:underline">+ Add Ingredient</button>
+          </div>
+          <div id="edit-ingredients-list" class="space-y-2">
+            <!-- Ingredient rows -->
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-steps" class="block text-xs font-medium text-cocoa mb-1">Method Steps (one step per line)</label>
+          <textarea id="edit-steps" rows="4" placeholder="1. Whisk dry ingredients together...&#10;2. Fold in browned butter..."
+            class="w-full px-3 py-2 text-sm bg-linen border border-clay rounded-lg focus:outline-none focus:border-saffron"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-clay flex justify-end gap-2">
+          <button type="button" id="btn-cancel-editor" class="px-4 py-2 text-sm rounded-lg border border-clay hover:bg-linen">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-medium rounded-lg bg-saffron hover:bg-saffronDark text-white">Save Recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'saffron_scale_recipes_v1';
+
+      // Culinary density table (grams per 1 US Cup = 240ml)
+      const DENSITIES = [
+        { id: 'water', name: 'Water / Milk / Broth', gPerCup: 240 },
+        { id: 'bread_flour', name: 'Bread Flour', gPerCup: 127 },
+        { id: 'ap_flour', name: 'All-Purpose Flour', gPerCup: 120 },
+        { id: 'rye_flour', name: 'Dark Rye Flour', gPerCup: 106 },
+        { id: 'sugar_gran', name: 'Granulated / Caster Sugar', gPerCup: 200 },
+        { id: 'sugar_brown', name: 'Packed Dark Brown Sugar', gPerCup: 213 },
+        { id: 'butter', name: 'Unsalted Butter', gPerCup: 227 },
+        { id: 'olive_oil', name: 'Olive Oil / Neutral Oil', gPerCup: 216 },
+        { id: 'honey', name: 'Honey / Maple Syrup', gPerCup: 340 },
+        { id: 'cocoa', name: 'Dutch-Process Cocoa Powder', gPerCup: 85 },
+        { id: 'oats', name: 'Rolled Oats', gPerCup: 90 },
+        { id: 'kosher_salt', name: 'Diamond Crystal Kosher Salt', gPerCup: 135 }
+      ];
+
+      const DEFAULT_RECIPES = [
+        {
+          id: 'rec-sourdough-75',
+          title: '75% Hydration Country Sourdough',
+          category: 'Baking',
+          baseServings: 2,
+          yieldUnit: 'loaves',
+          prepTime: '4 hrs + cold retard',
+          notes: 'High-extraction country loaf with open crumb and blistered crust. Bake at 245°C (475°F) in a preheated Dutch oven.',
+          ingredients: [
+            { name: 'Strong Bread Flour', amount: 800, unit: 'g', role: 'flour' },
+            { name: 'Whole Dark Rye Flour', amount: 200, unit: 'g', role: 'flour' },
+            { name: 'Warm Filtered Water (28°C)', amount: 750, unit: 'g', role: 'liquid' },
+            { name: 'Active Liquid Levain (100% hydration)', amount: 200, unit: 'g', role: 'other' },
+            { name: 'Fine Sea Salt', amount: 21, unit: 'g', role: 'other' }
+          ],
+          steps: [
+            'Whisk bread flour and dark rye flour together, then mix with 700g of the warm water until no dry pockets remain. Rest 45 minutes for autolyse.',
+            'Dimple in the active levain, sea salt, and remaining 50g water. Pinch and fold for 4 minutes until cohesive.',
+            'Perform 4 sets of coil folds spaced 30 minutes apart during bulk fermentation at 25°C until dough rises 60% and feels aerated.',
+            'Divide into 2 equal batards, pre-shape, rest 20 minutes, then shape tightly into floured bannetons. Cold proof 14 hours at 4°C.',
+            'Score at a 30-degree angle and bake covered at 245°C for 20 minutes, then uncovered at 225°C for 22 minutes until deep mahogany.'
+          ]
+        },
+        {
+          id: 'rec-rye-cookies',
+          title: 'Brown Butter Rye Chocolate Chip Cookies',
+          category: 'Pastry',
+          baseServings: 16,
+          yieldUnit: 'cookies',
+          prepTime: '55 mins',
+          notes: 'Nutty browned butter paired with earthy rye flour and 70% dark chocolate shards.',
+          ingredients: [
+            { name: 'Unsalted Butter (browned & cooled)', amount: 170, unit: 'g', role: 'other' },
+            { name: 'Dark Muscovado or Brown Sugar', amount: 165, unit: 'g', role: 'other' },
+            { name: 'Caster Sugar', amount: 75, unit: 'g', role: 'other' },
+            { name: 'Large Whole Eggs (room temp)', amount: 100, unit: 'g', role: 'liquid' },
+            { name: 'All-Purpose Flour', amount: 150, unit: 'g', role: 'flour' },
+            { name: 'Whole Rye Flour', amount: 70, unit: 'g', role: 'flour' },
+            { name: 'Baking Soda', amount: 4, unit: 'g', role: 'other' },
+            { name: 'Flaky Sea Salt', amount: 4, unit: 'g', role: 'other' },
+            { name: '70% Dark Chocolate (chopped)', amount: 220, unit: 'g', role: 'other' }
+          ],
+          steps: [
+            'Melt butter in a light-colored saucepan over medium heat, swirling constantly until milk solids toast to hazelnut brown. Cool to 30°C.',
+            'Whisk browned butter with both sugars for 2 minutes, then beat in eggs until glossy and ribbon-like.',
+            'Fold in sifted flours, baking soda, and salt until just combined, then stir through chopped dark chocolate.',
+            'Portion 65g dough balls onto a parchment-lined sheet, chill 30 minutes, and bake at 180°C for 11–12 minutes until edges set.'
+          ]
+        },
+        {
+          id: 'rec-miso-eggplant',
+          title: 'Caramelized White Miso & Ginger Aubergine',
+          category: 'Savory',
+          baseServings: 4,
+          yieldUnit: 'portions',
+          prepTime: '35 mins',
+          notes: 'Broiled cross-hatched aubergine lacquered with sweet shiro miso, mirin, and toasted sesame.',
+          ingredients: [
+            { name: 'Globe or Japanese Aubergines', amount: 800, unit: 'g', role: 'other' },
+            { name: 'White Shiro Miso Paste', amount: 60, unit: 'g', role: 'other' },
+            { name: 'Mirin', amount: 45, unit: 'ml', role: 'liquid' },
+            { name: 'Toasted Sesame Oil', amount: 20, unit: 'ml', role: 'other' },
+            { name: 'Freshly Grated Ginger', amount: 15, unit: 'g', role: 'other' },
+            { name: 'Maple Syrup or Honey', amount: 20, unit: 'g', role: 'other' },
+            { name: 'Toasted White Sesame Seeds', amount: 10, unit: 'g', role: 'other' }
+          ],
+          steps: [
+            'Halve aubergines lengthwise and score flesh in a deep diamond cross-hatch without piercing the skin.',
+            'Brush cut surfaces with sesame oil and roast cut-side down at 220°C for 18 minutes until tender.',
+            'Whisk shiro miso, mirin, grated ginger, and maple syrup into a smooth glaze.',
+            'Flip aubergines, spoon glaze generously over the scored flesh, and broil 4 minutes until bubbling and charred at the edges.'
+          ]
+        },
+        {
+          id: 'rec-cardamom-lassi',
+          title: 'Saffron & Crushed Cardamom Mango Lassi',
+          category: 'Beverage',
+          baseServings: 4,
+          yieldUnit: 'glasses',
+          prepTime: '10 mins',
+          notes: 'Bloomed saffron threads and freshly ground green cardamom elevate ripe Alphonso mango pulp.',
+          ingredients: [
+            { name: 'Ripe Alphonso Mango Pulp', amount: 450, unit: 'g', role: 'other' },
+            { name: 'Full-Fat Greek Yogurt', amount: 360, unit: 'g', role: 'liquid' },
+            { name: 'Cold Whole Milk', amount: 180, unit: 'ml', role: 'liquid' },
+            { name: 'Raw Blossom Honey', amount: 35, unit: 'g', role: 'other' },
+            { name: 'Green Cardamom Pods (seeds crushed)', amount: 2, unit: 'g', role: 'other' },
+            { name: 'Saffron Threads (bloomed in 1 tbsp warm milk)', amount: 0.2, unit: 'g', role: 'other' }
+          ],
+          steps: [
+            'Steep saffron threads in 1 tablespoon of warm milk for 5 minutes until vibrant golden-orange.',
+            'Blend mango pulp, Greek yogurt, cold milk, honey, crushed cardamom, and saffron infusion on high for 45 seconds until velvety.',
+            'Serve immediately over crushed ice garnished with slivered pistachios.'
+          ]
+        }
+      ];
+
+      // Application State
+      let recipes = loadRecipes();
+      let activeRecipeId = recipes[0]?.id || null;
+      let searchQuery = '';
+      let activeCategory = 'All';
+      let currentServings = recipes[0]?.baseServings || 4;
+      let bakersMode = false;
+      let unitSystem = 'metric'; // 'metric' | 'imperial'
+      let checkedIngredients = new Set();
+      let completedSteps = new Set();
+      let timers = [
+        { id: 't-init-1', label: 'Oven Preheat', totalSec: 1200, remainingSec: 1200, running: false }
+      ];
+
+      function loadRecipes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {
+          console.warn('Failed to parse stored recipes:', e);
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+      }
+
+      function saveRecipes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+        } catch (e) {
+          console.warn('Storage quota exceeded:', e);
+        }
+      }
+
+      function getActiveRecipe() {
+        return recipes.find(r => r.id === activeRecipeId) || recipes[0] || null;
+      }
+
+      function selectRecipe(id) {
+        activeRecipeId = id;
+        const rec = getActiveRecipe();
+        if (rec) {
+          currentServings = rec.baseServings;
+          checkedIngredients.clear();
+          completedSteps.clear();
+        }
+        renderAll();
+      }
+
+      // Formatting helpers
+      function formatNumber(val) {
+        if (!isFinite(val) || val === 0) return '0';
+        if (val < 1) return Number(val.toFixed(2)).toString();
+        if (val < 10) return Number(val.toFixed(1)).toString();
+        return Math.round(val).toString();
+      }
+
+      function formatScaledAmount(amount, unit) {
+        if (unitSystem === 'imperial') {
+          if (unit === 'g') {
+            const oz = amount / 28.3495;
+            if (oz >= 16) {
+              const lbs = Math.floor(oz / 16);
+              const remOz = (oz % 16).toFixed(1);
+              return `${lbs} lb ${remOz} oz`;
+            }
+            return `${oz.toFixed(1)} oz`;
+          }
+          if (unit === 'ml') {
+            const flOz = amount / 29.5735;
+            if (flOz >= 8) {
+              const cups = flOz / 8;
+              return `${cups.toFixed(2)} cups`;
+            }
+            return `${flOz.toFixed(1)} fl oz`;
+          }
+        }
+        return `${formatNumber(amount)} ${unit}`;
+      }
+
+      // Web Audio Chime for finished timers
+      function playTimerChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const notes = [587.33, 880, 1174.66]; // D5, A5, D6
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + idx * 0.16;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.95);
+          });
+        } catch (e) {
+          // Audio blocked or unsupported
+        }
+      }
+
+      // Render Sidebar List & Filters
+      function renderSidebar() {
+        const categories = ['All', 'Baking', 'Pastry', 'Savory', 'Beverage'];
+        const filterContainer = document.getElementById('tag-filters');
+        filterContainer.innerHTML = categories.map(cat => {
+          const active = activeCategory === cat;
+          return `<button type="button" data-cat="${cat}"
+            class="px-2.5 py-1 text-xs rounded-full font-medium transition ${
+              active
+                ? 'bg-espresso text-parchment'
+                : 'bg-parchment border border-clay text-cocoa hover:border-saffron'
+            }">${cat}</button>`;
+        }).join('');
+
+        filterContainer.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.cat;
+            renderSidebar();
+          });
+        });
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = recipes.filter(rec => {
+          const catMatch = activeCategory === 'All' || rec.category === activeCategory;
+          if (!catMatch) return false;
+          if (!q) return true;
+          const inTitle = rec.title.toLowerCase().includes(q);
+          const inIng = rec.ingredients.some(i => i.name.toLowerCase().includes(q));
+          return inTitle || inIng;
+        });
+
+        document.getElementById('recipe-count').textContent = `${filtered.length} of ${recipes.length}`;
+
+        const listEl = document.getElementById('recipe-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="p-4 text-center text-xs text-cocoa bg-parchment/70 rounded-lg border border-dashed border-clay">
+            No recipes match your filter.
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(rec => {
+          const isSelected = rec.id === activeRecipeId;
+          return `
+            <button type="button" data-id="${rec.id}"
+              class="w-full text-left p-3 rounded-xl border transition ${
+                isSelected
+                  ? 'bg-parchment border-saffron shadow-xs'
+                  : 'bg-parchment/60 border-clay hover:bg-parchment hover:border-cocoa/40'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-linen text-saffron font-semibold">
+                  ${escapeHtml(rec.category)}
+                </span>
+                <span class="text-[11px] text-cocoa">${escapeHtml(rec.prepTime || '')}</span>
+              </div>
+              <div class="font-serif font-semibold text-sm text-espresso mt-1.5 leading-snug">
+                ${escapeHtml(rec.title)}
+              </div>
+              <div class="text-[11px] text-cocoa mt-1">
+                Base yield: ${rec.baseServings} ${escapeHtml(rec.yieldUnit)} &bull; ${rec.ingredients.length} items
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', () => selectRecipe(btn.dataset.id));
+        });
+      }
+
+      // Render Active Recipe Workspace
+      function renderWorkspace() {
+        const container = document.getElementById('recipe-workspace');
+        const rec = getActiveRecipe();
+
+        if (!rec) {
+          container.innerHTML = `
+            <div class="bg-linen/60 border border-clay rounded-2xl p-10 text-center">
+              <h2 class="font-serif text-xl font-bold text-espresso">No Recipes Available</h2>
+              <p class="text-sm text-cocoa mt-2">Create a new recipe or restore the default studio collection.</p>
+            </div>`;
+          return;
+        }
+
+        const scaleFactor = currentServings / (rec.baseServings || 1);
+
+        // Baker's Percentage Calculations
+        const totalFlourWeight = rec.ingredients
+          .filter(i => i.role === 'flour')
+          .reduce((sum, i) => sum + i.amount * scaleFactor, 0);
+
+        const totalLiquidWeight = rec.ingredients
+          .filter(i => i.role === 'liquid')
+          .reduce((sum, i) => sum + i.amount * scaleFactor, 0);
+
+        const totalBatchWeight = rec.ingredients
+          .reduce((sum, i) => sum + i.amount * scaleFactor, 0);
+
+        const hasFlour = totalFlourWeight > 0;
+        const hydrationPct = hasFlour ? ((totalLiquidWeight / totalFlourWeight) * 100).toFixed(1) : null;
+
+        container.innerHTML = `
+          <!-- Recipe Title Card -->
+          <article class="bg-parchment border border-clay rounded-2xl p-5 sm:p-7 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-clay">
+              <div>
+                <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-saffron font-semibold">
+                  <span>${escapeHtml(rec.category)}</span>
+                  <span>&bull;</span>
+                  <span>${escapeHtml(rec.prepTime || 'Flexible')}</span>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso mt-1">
+                  ${escapeHtml(rec.title)}
+                </h2>
+                ${rec.notes ? `<p class="text-sm text-cocoa mt-2 max-w-2xl leading-relaxed">${escapeHtml(rec.notes)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="btn-edit-active" type="button"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg border border-clay bg-linen hover:bg-clay/50 text-espresso transition">
+                  Edit
+                </button>
+                <button id="btn-dup-active" type="button"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg border border-clay bg-linen hover:bg-clay/50 text-espresso transition">
+                  Duplicate
+                </button>
+                <button id="btn-del-active" type="button"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition">
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Scaling & Ratio Control Bar -->
+            <div class="mt-5 bg-linen rounded-xl p-4 border border-clay grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-5">
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-cocoa mb-1.5">
+                  Target Yield (${escapeHtml(rec.yieldUnit)})
+                </span>
+                <div class="flex items-center gap-2">
+                  <button id="btn-dec-yield" type="button" aria-label="Decrease yield"
+                    class="w-8 h-8 rounded-lg bg-parchment border border-clay hover:border-saffron font-mono font-bold text-espresso">
+                    &minus;
+                  </button>
+                  <input id="input-servings" type="number" step="any" min="0.25" max="1000" value="${formatNumber(currentServings)}"
+                    aria-label="Target servings"
+                    class="w-20 h-8 text-center font-mono font-semibold text-sm bg-parchment border border-clay rounded-lg focus:outline-none focus:border-saffron tabular-nums" />
+                  <button id="btn-inc-yield" type="button" aria-label="Increase yield"
+                    class="w-8 h-8 rounded-lg bg-parchment border border-clay hover:border-saffron font-mono font-bold text-espresso">
+                    +
+                  </button>
+                  <div class="flex gap-1 ml-1">
+                    ${[0.5, 1, 2, 3].map(mult => {
+                      const target = rec.baseServings * mult;
+                      const isMatch = Math.abs(currentServings - target) < 0.01;
+                      return `<button type="button" data-mult="${mult}"
+                        class="px-2 py-1 text-xs font-mono rounded border transition ${
+                          isMatch ? 'bg-saffron text-white border-saffron' : 'bg-parchment border-clay text-cocoa hover:border-saffron'
+                        }">${mult}&times;</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-wrap gap-2">
+                <button id="btn-toggle-bakers" type="button"
+                  class="px-3 py-2 text-xs font-medium rounded-lg border transition flex items-center gap-1.5 ${
+                    bakersMode
+                      ? 'bg-espresso text-parchment border-espresso'
+                      : 'bg-parchment text-espresso border-clay hover:border-saffron'
+                  }">
+                  <span>Baker's %</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.2 rounded ${bakersMode ? 'bg-saffron text-white' : 'bg-linen text-cocoa'}">
+                    ${bakersMode ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button id="btn-toggle-units" type="button"
+                  class="px-3 py-2 text-xs font-medium rounded-lg border border-clay bg-parchment hover:border-saffron text-espresso transition">
+                  Units: <strong class="font-mono uppercase">${unitSystem}</strong>
+                </button>
+              </div>
+
+              <div class="md:col-span-3 md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-clay">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-cocoa">Total Batch Mass</div>
+                <div class="font-mono text-lg font-semibold text-espresso tabular-nums">
+                  ${formatNumber(totalBatchWeight)} g
+                </div>
+                ${hydrationPct ? `<div class="text-xs font-mono text-sage font-medium">Hydration: ${hydrationPct}%</div>` : `<div class="text-xs font-mono text-cocoa">Scale: ${scaleFactor.toFixed(2)}&times;</div>`}
+              </div>
+            </div>
+
+            <!-- Two-Column Ingredients & Method -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+              <!-- Ingredients Mise-en-Place -->
+              <div class="md:col-span-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif font-bold text-lg text-espresso">Mise en Place</h3>
+                  <span class="text-xs text-cocoa">${checkedIngredients.size}/${rec.ingredients.length} prepped</span>
+                </div>
+
+                <ul class="divide-y divide-clay/70 border-t border-b border-clay">
+                  ${rec.ingredients.map((ing, idx) => {
+                    const scaled = ing.amount * scaleFactor;
+                    const isChecked = checkedIngredients.has(idx);
+                    const bakerPct = hasFlour ? ((scaled / totalFlourWeight) * 100).toFixed(1) + '%' : null;
+                    return `
+                      <li class="py-2.5 flex items-center justify-between gap-3">
+                        <label class="flex items-start gap-2.5 cursor-pointer flex-1 select-none">
+                          <input type="checkbox" data-ing-idx="${idx}" ${isChecked ? 'checked' : ''}
+                            class="mt-1 rounded border-clay text-saffron focus:ring-saffron" />
+                          <span class="text-sm leading-snug ${isChecked ? 'line-through text-cocoa/60' : 'text-espresso'}">
+                            ${escapeHtml(ing.name)}
+                            ${ing.role === 'flour' ? '<span class="ml-1 text-[10px] font-mono uppercase px-1.5 py-0.2 bg-linen text-cocoa rounded">Flour</span>' : ''}
+                          </span>
+                        </label>
+                        <div class="text-right shrink-0">
+                          <div class="font-mono text-sm font-semibold tabular-nums ${isChecked ? 'text-cocoa/60' : 'text-espresso'}">
+                            ${formatScaledAmount(scaled, ing.unit)}
+                          </div>
+                          ${bakersMode && bakerPct ? `<div class="font-mono text-[11px] text-saffron">${bakerPct}</div>` : ''}
+                        </div>
+                      </li>
+                    `;
+                  }).join('')}
+                </ul>
+              </div>
+
+              <!-- Method Steps -->
+              <div class="md:col-span-7">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif font-bold text-lg text-espresso">Method</h3>
+                  <span class="text-xs text-cocoa">Click step to mark complete</span>
+                </div>
+
+                <ol class="space-y-3">
+                  ${rec.steps.map((step, idx) => {
+                    const done = completedSteps.has(idx);
+                    return `
+                      <li data-step-idx="${idx}"
+                        class="p-3.5 rounded-xl border cursor-pointer transition flex gap-3.5 ${
+                          done
+                            ? 'bg-linen/50 border-clay/60 text-cocoa/70'
+                            : 'bg-linen/30 border-clay hover:border-saffron/60 text-espresso'
+                        }">
+                        <span class="w-6 h-6 rounded-full shrink-0 font-mono text-xs font-semibold flex items-center justify-center ${
+                          done ? 'bg-sage text-white' : 'bg-espresso text-parchment'
+                        }">
+                          ${done ? '✓' : idx + 1}
+                        </span>
+                        <p class="text-sm leading-relaxed ${done ? 'line-through' : ''}">
+                          ${escapeHtml(step)}
+                        </p>
+                      </li>
+                    `;
+                  }).join('')}
+                </ol>
+              </div>
+            </div>
+          </article>
+        `;
+
+        // Bind workspace events
+        document.getElementById('btn-dec-yield').addEventListener('click', () => {
+          currentServings = Math.max(0.5, Number((currentServings - (rec.baseServings >= 10 ? 1 : 0.5)).toFixed(2)));
+          renderWorkspace();
+        });
+
+        document.getElementById('btn-inc-yield').addEventListener('click', () => {
+          currentServings = Number((currentServings + (rec.baseServings >= 10 ? 1 : 0.5)).toFixed(2));
+          renderWorkspace();
+        });
+
+        document.getElementById('input-servings').addEventListener('change', (e) => {
+          const val = parseFloat(e.target.value);
+          if (val > 0 && val <= 1000) {
+            currentServings = val;
+          }
+          renderWorkspace();
+        });
+
+        container.querySelectorAll('button[data-mult]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentServings = rec.baseServings * parseFloat(btn.dataset.mult);
+            renderWorkspace();
+          });
+        });
+
+        document.getElementById('btn-toggle-bakers').addEventListener('click', () => {
+          bakersMode = !bakersMode;
+          renderWorkspace();
+        });
+
+        document.getElementById('btn-toggle-units').addEventListener('click', () => {
+          unitSystem = unitSystem === 'metric' ? 'imperial' : 'metric';
+          renderWorkspace();
+        });
+
+        container.querySelectorAll('input[data-ing-idx]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const idx = parseInt(cb.dataset.ingIdx, 10);
+            if (cb.checked) checkedIngredients.add(idx);
+            else checkedIngredients.delete(idx);
+            renderWorkspace();
+          });
+        });
+
+        container.querySelectorAll('li[data-step-idx]').forEach(li => {
+          li.addEventListener('click', () => {
+            const idx = parseInt(li.dataset.stepIdx, 10);
+            if (completedSteps.has(idx)) completedSteps.delete(idx);
+            else completedSteps.add(idx);
+            renderWorkspace();
+          });
+        });
+
+        document.getElementById('btn-edit-active').addEventListener('click', () => openEditor(rec));
+
+        document.getElementById('btn-dup-active').addEventListener('click', () => {
+          const copy = JSON.parse(JSON.stringify(rec));
+          copy.id = 'rec-' + Date.now();
+          copy.title = rec.title + ' (Copy)';
+          recipes.unshift(copy);
+          saveRecipes();
+          selectRecipe(copy.id);
+        });
+
+        document.getElementById('btn-del-active').addEventListener('click', () => {
+          if (recipes.length <= 1) {
+            alert('At least one recipe must remain in the studio.');
+            return;
+          }
+          recipes = recipes.filter(r => r.id !== rec.id);
+          saveRecipes();
+          selectRecipe(recipes[0].id);
+        });
+      }
+
+      // Render Timers
+      function renderTimers() {
+        const list = document.getElementById('timer-list');
+        if (timers.length === 0) {
+          list.innerHTML = `<p class="text-xs text-cocoa text-center py-2">No active timers.</p>`;
+          return;
+        }
+
+        list.innerHTML = timers.map(t => {
+          const mins = Math.floor(t.remainingSec / 60);
+          const secs = t.remainingSec % 60;
+          const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+          const finished = t.remainingSec === 0;
+          return `
+            <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
+              finished ? 'bg-saffron/15 border-saffron' : 'bg-parchment border-clay'
+            }">
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-espresso truncate">${escapeHtml(t.label)}</div>
+                <div class="font-mono text-base font-bold tabular-nums ${finished ? 'text-saffron' : 'text-espresso'}">
+                  ${display}
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-timer-toggle="${t.id}"
+                  class="px-2 py-1 text-xs font-medium rounded bg-linen hover:bg-clay text-espresso">
+                  ${t.running ? 'Pause' : 'Start'}
+                </button>
+                <button type="button" data-timer-reset="${t.id}"
+                  class="px-2 py-1 text-xs rounded bg-linen hover:bg-clay text-cocoa" title="Reset">
+                  ↺
+                </button>
+                <button type="button" data-timer-del="${t.id}"
+                  class="px-2 py-1 text-xs rounded hover:bg-red-100 text-cocoa hover:text-red-700" title="Remove">
+                  &times;
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-timer-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = timers.find(x => x.id === btn.dataset.timerToggle);
+            if (!t) return;
+            if (t.remainingSec === 0) t.remainingSec = t.totalSec;
+            t.running = !t.running;
+            renderTimers();
+          });
+        });
+
+        list.querySelectorAll('[data-timer-reset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = timers.find(x => x.id === btn.dataset.timerReset);
+            if (!t) return;
+            t.running = false;
+            t.remainingSec = t.totalSec;
+            renderTimers();
+          });
+        });
+
+        list.querySelectorAll('[data-timer-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            timers = timers.filter(x => x.id !== btn.dataset.timerDel);
+            renderTimers();
+          });
+        });
+      }
+
+      // Tick active timers every second
+      setInterval(() => {
+        let changed = false;
+        timers.forEach(t => {
+          if (t.running && t.remainingSec > 0) {
+            t.remainingSec -= 1;
+            changed = true;
+            if (t.remainingSec === 0) {
+              t.running = false;
+              playTimerChime();
+            }
+          }
+        });
+        if (changed) renderTimers();
+      }, 1000);
+
+      // Density Converter Logic
+      function initConverter() {
+        const select = document.getElementById('conv-ingredient');
+        select.innerHTML = DENSITIES.map(d =>
+          `<option value="${d.id}">${escapeHtml(d.name)} (${d.gPerCup} g/cup)</option>`
+        ).join('');
+
+        const update = () => {
+          const density = DENSITIES.find(d => d.id === select.value) || DENSITIES[0];
+          const rawAmt = parseFloat(document.getElementById('conv-amount').value);
+          const amt = isFinite(rawAmt) && rawAmt >= 0 ? rawAmt : 0;
+          const unit = document.getElementById('conv-unit').value;
+
+          const gPerMl = density.gPerCup / 240;
+          let grams = 0;
+
+          if (unit === 'cup') grams = amt * density.gPerCup;
+          else if (unit === 'tbsp') grams = amt * (density.gPerCup / 16);
+          else if (unit === 'tsp') grams = amt * (density.gPerCup / 48);
+          else if (unit === 'ml') grams = amt * gPerMl;
+          else if (unit === 'g') grams = amt;
+          else if (unit === 'oz') grams = amt * 28.3495;
+
+          const ml = grams / gPerMl;
+          const cups = ml / 240;
+          const oz = grams / 28.3495;
+
+          document.getElementById('conv-results').innerHTML = `
+            <div>
+              <div class="text-[10px] font-mono uppercase text-cocoa">Grams</div>
+              <div class="font-mono text-base font-bold text-espresso">${formatNumber(grams)} g</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-mono uppercase text-cocoa">Ounces</div>
+              <div class="font-mono text-base font-bold text-espresso">${oz.toFixed(2)} oz</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-mono uppercase text-cocoa">US Cups</div>
+              <div class="font-mono text-base font-bold text-saffron">${cups.toFixed(2)} cup</div>
+            </div>
+          `;
+        };
+
+        select.addEventListener('change', update);
+        document.getElementById('conv-amount').addEventListener('input', update);
+        document.getElementById('conv-unit').addEventListener('change', update);
+        update();
+      }
+
+      // Recipe Modal Editor
+      function addIngredientEditorRow(ing = { name: '', amount: 100, unit: 'g', role: 'other' }) {
+        const list = document.getElementById('edit-ingredients-list');
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-2 items-center';
+        row.innerHTML = `
+          <input type="text" placeholder="Ingredient name" required value="${escapeHtml(ing.name)}"
+            class="col-span-5 px-2.5 py-1.5 text-xs bg-linen border border-clay rounded-lg" />
+          <input type="number" step="any" min="0.01" required value="${ing.amount}"
+            class="col-span-2 px-2 py-1.5 text-xs font-mono bg-linen border border-clay rounded-lg" />
+          <select class="col-span-2 px-1.5 py-1.5 text-xs bg-linen border border-clay rounded-lg">
+            <option value="g" ${ing.unit === 'g' ? 'selected' : ''}>g</option>
+            <option value="ml" ${ing.unit === 'ml' ? 'selected' : ''}>ml</option>
+            <option value="tsp" ${ing.unit === 'tsp' ? 'selected' : ''}>tsp</option>
+            <option value="tbsp" ${ing.unit === 'tbsp' ? 'selected' : ''}>tbsp</option>
+            <option value="pcs" ${ing.unit === 'pcs' ? 'selected' : ''}>pcs</option>
+          </select>
+          <select class="col-span-2 px-1.5 py-1.5 text-xs bg-linen border border-clay rounded-lg">
+            <option value="other" ${ing.role === 'other' ? 'selected' : ''}>Standard</option>
+            <option value="flour" ${ing.role === 'flour' ? 'selected' : ''}>Flour</option>
+            <option value="liquid" ${ing.role === 'liquid' ? 'selected' : ''}>Liquid</option>
+          </select>
+          <button type="button" class="col-span-1 text-cocoa hover:text-red-700 text-base font-bold" aria-label="Remove row">&times;</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          if (list.children.length > 1) row.remove();
+        });
+        list.appendChild(row);
+      }
+
+      function openEditor(recipe = null) {
+        document.getElementById('editor-title').textContent = recipe ? 'Edit Recipe' : 'Create New Recipe';
+        document.getElementById('edit-id').value = recipe ? recipe.id : '';
+        document.getElementById('edit-title').value = recipe ? recipe.title : '';
+        document.getElementById('edit-category').value = recipe ? recipe.category : 'Baking';
+        document.getElementById('edit-servings').value = recipe ? recipe.baseServings : 4;
+        document.getElementById('edit-yield-unit').value = recipe ? recipe.yieldUnit : 'servings';
+        document.getElementById('edit-prep-time').value = recipe ? recipe.prepTime : '45 mins';
+        document.getElementById('edit-notes').value = recipe ? recipe.notes : '';
+        document.getElementById('edit-steps').value = recipe ? recipe.steps.join('\n') : '';
+
+        const ingList = document.getElementById('edit-ingredients-list');
+        ingList.innerHTML = '';
+        if (recipe && recipe.ingredients.length) {
+          recipe.ingredients.forEach(ing => addIngredientEditorRow(ing));
+        } else {
+          addIngredientEditorRow({ name: 'Bread Flour', amount: 500, unit: 'g', role: 'flour' });
+          addIngredientEditorRow({ name: 'Water', amount: 350, unit: 'g', role: 'liquid' });
+        }
+
+        document.getElementById('editor-modal').classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderWorkspace();
+        renderTimers();
+      }
+
+      // Global Event Bindings
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderSidebar();
+      });
+
+      document.getElementById('timer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const labelInput = document.getElementById('timer-label');
+        const minsInput = document.getElementById('timer-mins');
+        const mins = Math.max(1, Math.min(480, parseInt(minsInput.value, 10) || 5));
+        const label = labelInput.value.trim() || `Timer (${mins}m)`;
+        timers.unshift({
+          id: 't-' + Date.now(),
+          label,
+          totalSec: mins * 60,
+          remainingSec: mins * 60,
+          running: true
+        });
+        labelInput.value = '';
+        renderTimers();
+      });
+
+      document.getElementById('btn-open-converter').addEventListener('click', () => {
+        document.getElementById('converter-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-converter').addEventListener('click', () => {
+        document.getElementById('converter-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-new-recipe').addEventListener('click', () => openEditor(null));
+      document.getElementById('btn-close-editor').addEventListener('click', () => {
+        document.getElementById('editor-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-cancel-editor').addEventListener('click', () => {
+        document.getElementById('editor-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-add-ing-row').addEventListener('click', () => addIngredientEditorRow());
+
+      document.getElementById('editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('edit-id').value;
+        const rows = Array.from(document.getElementById('edit-ingredients-list').children);
+        const ingredients = rows.map(row => {
+          const inputs = row.querySelectorAll('input, select');
+          return {
+            name: inputs[0].value.trim(),
+            amount: Math.max(0.01, parseFloat(inputs[1].value) || 1),
+            unit: inputs[2].value,
+            role: inputs[3].value
+          };
+        }).filter(i => i.name.length > 0);
+
+        const steps = document.getElementById('edit-steps').value
+          .split('\n')
+          .map(s => s.replace(/^\d+\.\s*/, '').trim())
+          .filter(Boolean);
+
+        const payload = {
+          id: existingId || 'rec-' + Date.now(),
+          title: document.getElementById('edit-title').value.trim(),
+          category: document.getElementById('edit-category').value,
+          baseServings: Math.max(1, parseFloat(document.getElementById('edit-servings').value) || 4),
+          yieldUnit: document.getElementById('edit-yield-unit').value.trim() || 'servings',
+          prepTime: document.getElementById('edit-prep-time').value.trim() || '30 mins',
+          notes: document.getElementById('edit-notes').value.trim(),
+          ingredients: ingredients.length ? ingredients : [{ name: 'Water', amount: 100, unit: 'g', role: 'liquid' }],
+          steps: steps.length ? steps : ['Prepare ingredients and combine according to method.']
+        };
+
+        if (existingId) {
+          const idx = recipes.findIndex(r => r.id === existingId);
+          if (idx !== -1) recipes[idx] = payload;
+        } else {
+          recipes.unshift(payload);
+        }
+
+        saveRecipes();
+        document.getElementById('editor-modal').classList.add('hidden');
+        selectRecipe(payload.id);
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'saffron-and-scale-recipes.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (Array.isArray(imported) && imported.length > 0 && imported[0].title) {
+              recipes = imported;
+              saveRecipes();
+              selectRecipe(recipes[0].id);
+            } else {
+              alert('Invalid recipe JSON format.');
+            }
+          } catch {
+            alert('Could not parse JSON file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+        saveRecipes();
+        selectRecipe(recipes[0].id);
+      });
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('converter-modal').classList.add('hidden');
+          document.getElementById('editor-modal').classList.add('hidden');
+        }
+      });
+
+      initConverter();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
